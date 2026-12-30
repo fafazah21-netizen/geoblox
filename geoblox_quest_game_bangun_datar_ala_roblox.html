@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GeoBlox Quest! - Petualangan Bangun Datar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito for chunky Roblox-like UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Roblox-style Chunky UI & Animations */
+        :root {
+            --rbx-green: #00b06f;
+            --rbx-green-dark: #007a4d;
+            --rbx-blue: #0084ff;
+            --rbx-blue-dark: #005bb5;
+            --rbx-red: #ff3b3b;
+            --rbx-red-dark: #c21818;
+            --rbx-yellow: #ffb800;
+            --rbx-yellow-dark: #c48d00;
+            --rbx-purple: #9b51e0;
+            --rbx-purple-dark: #6b2ba3;
+            --rbx-dark: #1f2937;
+            --rbx-darker: #111827;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #1e293b;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Animated Roblox Studio Baseplate Background */
+        .baseplate-bg {
+            background-color: #2c3e50;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+                radial-gradient(rgba(255, 255, 255, 0.12) 4px, transparent 4px);
+            background-size: 60px 60px, 60px 60px, 60px 60px;
+            background-position: 0 0, 0 0, 30px 30px;
+            animation: panBaseplate 25s linear infinite;
+        }
+
+        @keyframes panBaseplate {
+            0% { background-position: 0 0, 0 0, 30px 30px; }
+            100% { background-position: 60px 60px, 60px 60px, 90px 90px; }
+        }
+
+        /* Chunky 3D Buttons */
+        .btn-rbx {
+            position: relative;
+            font-weight: 700;
+            border-radius: 16px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            border: 3px solid rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        .btn-rbx:active {
+            transform: translateY(5px);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #00d182 0%, #00b06f 100%);
+            color: white;
+            box-shadow: 0 6px 0 var(--rbx-green-dark), 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-green:active { box-shadow: 0 1px 0 var(--rbx-green-dark); }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #339cff 0%, #0084ff 100%);
+            color: white;
+            box-shadow: 0 6px 0 var(--rbx-blue-dark), 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-blue:active { box-shadow: 0 1px 0 var(--rbx-blue-dark); }
+
+        .btn-yellow {
+            background: linear-gradient(180deg, #ffd033 0%, #ffb800 100%);
+            color: #4a3000;
+            box-shadow: 0 6px 0 var(--rbx-yellow-dark), 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-yellow:active { box-shadow: 0 1px 0 var(--rbx-yellow-dark); }
+
+        .btn-red {
+            background: linear-gradient(180deg, #ff5e5e 0%, #ff3b3b 100%);
+            color: white;
+            box-shadow: 0 6px 0 var(--rbx-red-dark), 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-red:active { box-shadow: 0 1px 0 var(--rbx-red-dark); }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #b573f5 0%, #9b51e0 100%);
+            color: white;
+            box-shadow: 0 6px 0 var(--rbx-purple-dark), 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-purple:active { box-shadow: 0 1px 0 var(--rbx-purple-dark); }
+
+        .btn-slate {
+            background: linear-gradient(180deg, #475569 0%, #334155 100%);
+            color: white;
+            box-shadow: 0 6px 0 #1e293b, 0 10px 15px rgba(0,0,0,0.3);
+        }
+        .btn-slate:active { box-shadow: 0 1px 0 #1e293b; }
+
+        /* Chunky Panels & Cards */
+        .card-rbx {
+            background: #ffffff;
+            border-radius: 22px;
+            border: 4px solid #cbd5e1;
+            box-shadow: 0 8px 0 #94a3b8, 0 15px 30px rgba(0,0,0,0.35);
+        }
+
+        .panel-dark {
+            background: rgba(15, 23, 42, 0.9);
+            border: 3px solid #334155;
+            border-radius: 20px;
+            box-shadow: 0 6px 0 #090e17;
+        }
+
+        /* Popup Animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+            70% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Floating Animation for Avatar & Icons */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatY 3s ease-in-out infinite;
+        }
+
+        /* Pulse Glow for Streak */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 1s ease-in-out infinite;
+        }
+
+        /* Animated Music Equalizer Bars */
+        .eq-bar {
+            width: 4px;
+            border-radius: 99px;
+            background: #00d182;
+            height: 6px;
+            transition: height 0.1s ease;
+        }
+        .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.45s ease-in-out infinite alternate; }
+        .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.35s ease-in-out infinite 0.1s alternate; }
+        .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.5s ease-in-out infinite 0.2s alternate; }
+        .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.4s ease-in-out infinite 0.05s alternate; }
+        @keyframes eqBounce {
+            0% { height: 5px; background: #00d182; }
+            100% { height: 18px; background: #ffd033; }
+        }
+
+        /* Aura effects for Avatar */
+        .aura-fire { filter: drop-shadow(0 0 14px #ff5e00) drop-shadow(0 0 24px #ffd000); }
+        .aura-neon { filter: drop-shadow(0 0 14px #00f0ff) drop-shadow(0 0 24px #9b51e0); }
+        .aura-gold { filter: drop-shadow(0 0 16px #ffd700) drop-shadow(0 0 28px #fff275); }
+
+        /* Custom Scrollbar inside modals only */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 8px; }
+    </style>
+</head>
+<body class="baseplate-bg h-screen w-screen overflow-hidden flex flex-col text-white">
+
+    <!-- TAP TO START Audio Unlock Overlay -->
+    <div id="overlay-start" class="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="card-rbx max-w-md w-full p-6 text-center text-slate-800 animate-pop">
+            <div class="inline-block bg-yellow-400 text-slate-900 font-black text-xs px-4 py-1 rounded-full border-2 border-yellow-600 mb-3 uppercase tracking-widest">
+                🎮 Landscape Widescreen Edition
+            </div>
+            <h1 class="text-4xl font-black tracking-tight mb-2">
+                <span class="text-emerald-500">GEO</span><span class="text-slate-800">BLOX</span> <span class="text-amber-500">QUEST!</span>
+            </h1>
+            <p class="text-sm font-bold text-slate-600 mb-5">
+                Nyalakan semangat belajarmu! Klik tombol di bawah untuk mengaktifkan <b>musik latar energik</b> & <b>suara feedback</b>, lalu mulai petualangan bangun datar.
+            </p>
+            <button onclick="unlockAudioAndStart()" class="btn-rbx btn-green w-full py-4 text-xl flex items-center justify-center gap-2">
+                <span>🔊</span> TAP TO START / MULAI MAIN
+            </button>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas Overlay -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Top Roblox-style Compact Header Bar -->
+    <header class="w-full shrink-0 z-30 bg-slate-900/95 border-b-4 border-slate-700 px-4 py-1.5 shadow-lg">
+        <div class="w-full flex items-center justify-between gap-3">
+            
+            <!-- Player Profile & Level -->
+            <div class="flex items-center gap-2.5">
+                <div id="header-avatar" class="w-10 h-10 bg-sky-500 rounded-xl border-2 border-white flex items-center justify-center shadow-md cursor-pointer hover:scale-105 transition" onclick="openModal('modal-shop')" title="Ganti Gaya Avatar"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="player-name" class="font-bold text-sm text-white tracking-wide">BloxHero</span>
+                        <span class="bg-blue-600 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-blue-400">LVL <span id="player-level">1</span></span>
+                    </div>
+                    <div class="w-28 h-2.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600 mt-0.5">
+                        <div id="xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all duration-500" style="width: 10%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GeoCoins & Equalizer / Audio Controls -->
+            <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-xl border-2 border-yellow-500 shadow-inner">
+                    <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.6 8 12 11.7 5.4 8 12 4.3zM5 9.8l6 3.3v6.6l-6-3.3V9.8zm8 9.9v-6.6l6-3.3v6.6l-6 3.3z"/>
+                    </svg>
+                    <span id="coin-display" class="font-extrabold text-yellow-300 text-base">100</span>
+                </div>
+
+                <!-- Equalizer + Track Name + Volume -->
+                <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1 rounded-xl border-2 border-slate-600">
+                    <div id="eq-bars" class="flex items-end gap-0.5 h-5">
+                        <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    </div>
+                    <span id="track-label" class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider min-w-[70px]">LOBBY</span>
+                    <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.6" oninput="setVolume(this.value)" class="w-16 accent-emerald-400 cursor-pointer" title="Volume Musik">
+                </div>
+
+                <button id="btn-music" onclick="toggleMusic()" class="btn-rbx btn-blue px-3 py-1 text-xs flex items-center gap-1" title="Nyalakan/Matikan Musik">
+                    <span id="music-icon">🔊</span> <span>BGM</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Full-Viewport Landscape Container -->
+    <main class="flex-1 w-full h-full overflow-hidden px-4 py-3 flex items-center justify-center">
+
+        <!-- VIEW 1: LANDSCAPE MAIN MENU (3-Column Dashboard) -->
+        <section id="view-menu" class="w-full h-full max-w-6xl grid grid-cols-12 gap-4 items-center animate-pop">
+            
+            <!-- Left Column: Avatar Showcase (4 cols) -->
+            <div class="col-span-4 h-full max-h-[420px] panel-dark p-4 flex flex-col items-center justify-between">
+                <div class="text-center">
+                    <span class="bg-yellow-400 text-slate-900 font-black text-[10px] px-3 py-0.5 rounded-full uppercase">Karakter Kamu</span>
+                    <h2 class="text-xl font-black text-white mt-1">BloxHero</h2>
+                </div>
+                <div class="relative animate-float cursor-pointer" onclick="playSfx('click'); openModal('modal-shop')">
+                    <div class="w-36 h-36 lg:w-44 lg:h-44 bg-slate-800/90 rounded-3xl border-4 border-slate-500 flex items-center justify-center shadow-[0_8px_0_rgba(15,23,42,0.8)]">
+                        <div id="menu-avatar" class="w-32 h-32 lg:w-40 lg:h-40 flex items-center justify-center"></div>
+                    </div>
+                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full border-2 border-purple-300 shadow whitespace-nowrap">
+                        ✨ Kustomisasi
+                    </span>
+                </div>
+                <div class="w-full grid grid-cols-2 gap-2 text-center mt-2">
+                    <div class="bg-slate-800 rounded-xl p-2 border border-slate-700">
+                        <div class="text-[10px] text-slate-400 font-bold">SKOR TERBAIK</div>
+                        <div id="highscore-display" class="text-base font-black text-emerald-400">0</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-2 border border-slate-700">
+                        <div class="text-[10px] text-slate-400 font-bold">TOTAL BENAR</div>
+                        <div id="total-correct-display" class="text-base font-black text-sky-400">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center/Right Column: Logo, Mode Selector & Quick Actions (8 cols) -->
+            <div class="col-span-8 h-full max-h-[420px] flex flex-col justify-between gap-3">
+                <div class="panel-dark p-4 text-center">
+                    <h1 class="text-3xl lg:text-5xl font-black tracking-tight drop-shadow-[0_5px_0_rgba(0,0,0,0.5)]">
+                        <span class="text-emerald-400">GEO</span><span class="text-white">BLOX</span> <span class="text-yellow-400">QUEST!</span>
+                    </h1>
+                    <p class="text-slate-300 font-semibold text-xs lg:text-sm mt-1">
+                        Pilih misi bangun datar di bawah ini untuk memulai tantangan Luas & Keliling!
+                    </p>
+                </div>
+
+                <!-- Shape Selector Grid (Directly playable in Landscape) -->
+                <div class="panel-dark p-4 flex-1 flex flex-col justify-center">
+                    <div class="text-xs font-extrabold text-yellow-400 uppercase mb-2 tracking-wider">🎯 Pilih Misi Bangun Datar:</div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="startGame('acak')" class="btn-rbx btn-purple py-3.5 text-sm lg:text-base flex flex-col items-center justify-center">
+                            <span>🎲 SEMUA</span>
+                            <span class="text-[10px] opacity-85">Acak 5 Bangun</span>
+                        </button>
+                        <button onclick="startGame('trapesium')" class="btn-rbx btn-blue py-3.5 text-sm lg:text-base">Trapesium</button>
+                        <button onclick="startGame('jajar_genjang')" class="btn-rbx btn-green py-3.5 text-sm lg:text-base">Jajar Genjang</button>
+                        <button onclick="startGame('lingkaran')" class="btn-rbx btn-yellow py-3.5 text-sm lg:text-base">Lingkaran</button>
+                        <button onclick="startGame('segitiga')" class="btn-rbx btn-red py-3.5 text-sm lg:text-base">Segitiga</button>
+                        <button onclick="startGame('layang_layang')" class="btn-rbx btn-slate py-3.5 text-sm lg:text-base">Layang-layang</button>
+                    </div>
+                </div>
+
+                <!-- Bottom Quick Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="playSfx('click'); openModal('modal-learn')" class="btn-rbx btn-blue py-3 text-base lg:text-lg flex items-center justify-center gap-2">
+                        <span>📘</span> BUKU RUMUS (BELAJAR)
+                    </button>
+                    <button onclick="playSfx('click'); openModal('modal-shop')" class="btn-rbx btn-yellow py-3 text-base lg:text-lg flex items-center justify-center gap-2">
+                        <span>🛒</span> TOKO AVATAR (SHOP)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: LANDSCAPE SPLIT-SCREEN GAMEPLAY QUIZ -->
+        <section id="view-game" class="hidden w-full h-full max-w-6xl flex-col justify-between gap-2">
+            
+            <!-- Compact Game Top HUD -->
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <button onclick="confirmExitGame()" class="btn-rbx btn-slate px-4 py-1.5 text-xs">
+                    ⬅ MENU
+                </button>
+                
+                <div class="flex-1 mx-3 h-3.5 bg-slate-800 rounded-full overflow-hidden border-2 border-slate-600">
+                    <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500 transition-all duration-300" style="width: 100%;"></div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div id="streak-badge" class="hidden bg-orange-500 border-2 border-yellow-300 px-3 py-1 rounded-xl font-black text-xs shadow animate-pulse-glow">
+                        🔥 x<span id="streak-count">2</span>
+                    </div>
+                    <div class="bg-slate-900/90 border-2 border-slate-600 px-3 py-1 rounded-xl font-bold text-xs">
+                        Soal: <span id="q-current" class="text-yellow-400">1</span>/<span id="q-total">10</span>
+                    </div>
+                    <div class="bg-slate-900/90 border-2 border-red-500 px-3 py-1 rounded-xl font-bold text-xs flex items-center gap-1">
+                        ⏱ <span id="timer-display" class="text-red-400 font-black">30</span>s
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Column Split Stage -->
+            <div class="card-rbx flex-1 grid grid-cols-12 gap-4 p-4 lg:p-5 text-slate-800 animate-pop overflow-hidden">
+                
+                <!-- Left Column: Crisp SVG Diagram + Hint Toggle -->
+                <div class="col-span-5 bg-slate-100 rounded-2xl border-4 border-slate-200 p-3 flex flex-col items-center justify-between shadow-inner">
+                    <div class="w-full flex items-center justify-between">
+                        <span id="q-shape-badge" class="bg-blue-600 text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase">Trapesium</span>
+                        <span id="q-type-badge" class="bg-purple-600 text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase">Cari Luas</span>
+                    </div>
+                    <div id="q-svg-container" class="w-full flex-1 flex items-center justify-center my-1">
+                        <!-- Dynamic SVG -->
+                    </div>
+                    <button onclick="toggleHint()" class="btn-rbx btn-yellow px-4 py-1.5 text-xs w-full">
+                        💡 Lihat Rumus Petunjuk
+                    </button>
+                    <div id="hint-box" class="hidden mt-2 w-full bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-1.5 text-center text-xs font-black text-amber-900"></div>
+                </div>
+
+                <!-- Right Column: Question + 2x2 Roblox Buttons -->
+                <div class="col-span-7 flex flex-col justify-between">
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-center flex items-center justify-center min-h-[90px]">
+                        <h2 id="q-text" class="text-xl lg:text-2xl font-black text-slate-800">
+                            Hitunglah luas trapesium di bawah ini!
+                        </h2>
+                    </div>
+
+                    <div id="options-grid" class="grid grid-cols-2 gap-3.5 flex-1 mt-3 items-stretch">
+                        <!-- 2x2 Answer Buttons injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: BELAJAR (INTERACTIVE FORMULAS) -->
+    <div id="modal-learn" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-rbx w-full max-w-2xl p-5 md:p-6 text-slate-800 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
+                <h2 class="text-2xl font-black text-blue-600">📘 BUKU RUMUS GEOBLOX</h2>
+                <button onclick="playSfx('click'); closeModal('modal-learn')" class="w-9 h-9 bg-red-500 text-white rounded-xl font-black border-2 border-red-700 shadow hover:bg-red-600">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2 mb-4" id="learn-tabs">
+                <button onclick="showLearnTab('trapesium')" class="learn-tab btn-rbx btn-blue px-3 py-1.5 text-xs">Trapesium</button>
+                <button onclick="showLearnTab('jajar_genjang')" class="learn-tab btn-rbx btn-slate px-3 py-1.5 text-xs">Jajar Genjang</button>
+                <button onclick="showLearnTab('lingkaran')" class="learn-tab btn-rbx btn-slate px-3 py-1.5 text-xs">Lingkaran</button>
+                <button onclick="showLearnTab('segitiga')" class="learn-tab btn-rbx btn-slate px-3 py-1.5 text-xs">Segitiga</button>
+                <button onclick="showLearnTab('layang_layang')" class="learn-tab btn-rbx btn-slate px-3 py-1.5 text-xs">Layang-layang</button>
+            </div>
+
+            <!-- Learn Content -->
+            <div id="learn-content" class="bg-slate-100 rounded-2xl border-4 border-slate-200 p-4"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SHOP (ROBLOX STYLE AVATAR SHOP) -->
+    <div id="modal-shop" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-rbx w-full max-w-2xl p-5 md:p-6 text-slate-800 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-amber-500">🛒 TOKO AVATAR</h2>
+                    <p class="text-xs font-bold text-slate-500">Gunakan GeoCoins hasil belajarmu!</p>
+                </div>
+                <button onclick="playSfx('click'); closeModal('modal-shop')" class="w-9 h-9 bg-red-500 text-white rounded-xl font-black border-2 border-red-700 shadow hover:bg-red-600">✕</button>
+            </div>
+
+            <!-- Shop Items Grid -->
+            <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: FEEDBACK POPUP (CORRECT / WRONG) -->
+    <div id="modal-feedback" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-rbx w-full max-w-md p-6 text-center text-slate-800 animate-pop">
+            <div id="fb-icon" class="text-6xl mb-2">🎉</div>
+            <h2 id="fb-title" class="text-3xl font-black text-emerald-600 mb-2">BENAR!</h2>
+            <p id="fb-reward" class="text-sm font-extrabold text-amber-600 bg-amber-100 border-2 border-amber-300 rounded-xl py-1.5 px-3 inline-block mb-3">
+                +20 GeoCoins | +25 XP
+            </p>
+            <div id="fb-explanation" class="bg-slate-100 rounded-2xl border-2 border-slate-200 p-3 text-left text-sm font-bold text-slate-700 mb-5"></div>
+            <button onclick="nextQuestion()" class="btn-rbx btn-green w-full py-3.5 text-lg">
+                LANJUT ➡
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: MISSION COMPLETE (RESULT) -->
+    <div id="modal-result" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-rbx w-full max-w-md p-6 text-center text-slate-800 animate-pop">
+            <div class="text-6xl mb-2">🏆</div>
+            <h2 class="text-3xl font-black text-blue-600 mb-1">MISI SELESAI!</h2>
+            <p class="text-sm font-bold text-slate-500 mb-4">Kerja bagus, BloxHero!</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-3">
+                    <div class="text-xs font-extrabold text-emerald-700">SKOR AKHIR</div>
+                    <div id="res-score" class="text-2xl font-black text-emerald-600">0</div>
+                </div>
+                <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-3">
+                    <div class="text-xs font-extrabold text-amber-700">GEOCOINS</div>
+                    <div id="res-coins" class="text-2xl font-black text-amber-600">+0</div>
+                </div>
+                <div class="bg-blue-100 border-2 border-blue-300 rounded-2xl p-3 col-span-2">
+                    <div class="text-xs font-extrabold text-blue-700">JAWABAN BENAR</div>
+                    <div id="res-correct" class="text-2xl font-black text-blue-600">0 / 10</div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-result'); showView('view-menu');" class="btn-rbx btn-slate flex-1 py-3 text-base">
+                    MENU
+                </button>
+                <button onclick="closeModal('modal-result'); startGame(gameState.currentMode);" class="btn-rbx btn-green flex-1 py-3 text-base">
+                    MAIN LAGI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No browser confirm()) -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-rbx w-full max-w-sm p-5 text-center text-slate-800 animate-pop">
+            <h3 class="text-xl font-black mb-2">Keluar dari Misi?</h3>
+            <p class="text-sm font-bold text-slate-600 mb-5">Progres soal saat ini tidak akan disimpan.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-confirm')" class="btn-rbx btn-blue flex-1 py-2.5 text-sm">BATAL</button>
+                <button onclick="closeModal('modal-confirm'); exitToMenu()" class="btn-rbx btn-red flex-1 py-2.5 text-sm">KELUAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. RICH WEB AUDIO API - MULTI-TRACK SYNTH ENGINE
+              + INDONESIAN WEB SPEECH API VOICE FEEDBACK
+        ========================================================= */
+        let audioCtx = null;
+        let masterGain = null;
+        let bgmPlaying = false;
+        let bgmTimer = null;
+        let bgmStep = 0;
+        let currentTrack = 'lobby';
+        let masterVolume = 0.6;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = masterVolume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function setVolume(val) {
+            masterVolume = parseFloat(val);
+            if (masterGain) masterGain.gain.value = masterVolume;
+        }
+
+        function speakFeedback(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'id-ID';
+                    utter.rate = 1.05;
+                    utter.pitch = 1.1;
+                    utter.volume = 1;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (e) {
+                // Gracefully ignore if Speech API is unavailable
+            }
+        }
+
+        function unlockAudioAndStart() {
+            initAudio();
+            playSfx('buy');
+            document.getElementById('overlay-start').classList.add('hidden');
+            bgmPlaying = true;
+            document.getElementById('music-icon').textContent = '🔊';
+            switchTrack('lobby');
+        }
+
+        function playTone(freq, duration, type = 'square', volume = 0.12) {
+            if (!audioCtx || !masterGain) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playKick() {
+            if (!audioCtx || !masterGain) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(42, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.13);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.14);
+        }
+
+        function playHat() {
+            if (!audioCtx || !masterGain) return;
+            const bufferSize = audioCtx.sampleRate * 0.04;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 6000;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            noise.start();
+        }
+
+        const tracks = {
+            lobby: {
+                label: 'LOBBY',
+                stepMs: 117,
+                melody: [523,0,659,784,659,0,523,659,587,0,698,880,784,0,659,0],
+                bass:   [131,0,131,196,131,0,165,0,147,0,147,196,196,0,147,0],
+                kick:   [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+                hat:    [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1],
+                wave: 'triangle'
+            },
+            quiz: {
+                label: 'BATTLE!',
+                stepMs: 105,
+                melody: [659,659,0,784,0,880,784,659,587,587,0,698,0,880,784,988],
+                bass:   [165,0,165,0,196,0,220,0,147,0,147,0,196,0,247,0],
+                kick:   [1,0,1,0,1,0,0,1,1,0,1,0,1,0,1,0],
+                hat:    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+                wave: 'square'
+            },
+            belajar: {
+                label: 'BELAJAR',
+                stepMs: 136,
+                melody: [392,0,494,0,587,0,494,0,440,0,523,0,659,0,523,0],
+                bass:   [131,0,0,131,147,0,0,147,165,0,0,165,196,0,0,196],
+                kick:   [1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0],
+                hat:    [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0],
+                wave: 'sine'
+            },
+            shop: {
+                label: 'SHOP',
+                stepMs: 123,
+                melody: [587,0,0,659,784,0,659,0,523,0,587,0,659,784,880,0],
+                bass:   [147,147,0,147,196,0,175,0,131,131,0,131,196,0,220,0],
+                kick:   [1,0,0,1,1,0,0,0,1,0,0,1,1,0,1,0],
+                hat:    [0,1,1,0,0,1,1,0,0,1,1,0,0,1,1,1],
+                wave: 'triangle'
+            }
+        };
+
+        function switchTrack(trackKey) {
+            if (!tracks[trackKey]) return;
+            currentTrack = trackKey;
+            const lbl = document.getElementById('track-label');
+            if (lbl) lbl.textContent = tracks[trackKey].label;
+            if (bgmPlaying) startBGM();
+        }
+
+        function toggleMusic() {
+            initAudio();
+            bgmPlaying = !bgmPlaying;
+            const icon = document.getElementById('music-icon');
+            const eq = document.getElementById('eq-bars');
+            if (bgmPlaying) {
+                icon.textContent = '🔊';
+                if (eq) eq.classList.add('eq-playing');
+                startBGM();
+            } else {
+                icon.textContent = '🔇';
+                if (eq) eq.classList.remove('eq-playing');
+                clearInterval(bgmTimer);
+            }
+        }
+
+        function startBGM() {
+            clearInterval(bgmTimer);
+            const eq = document.getElementById('eq-bars');
+            if (eq) eq.classList.add('eq-playing');
+            const t = tracks[currentTrack];
+            bgmStep = 0;
+            bgmTimer = setInterval(() => {
+                if (!bgmPlaying) return;
+                const i = bgmStep % 16;
+                if (t.kick[i]) playKick();
+                if (t.hat[i]) playHat();
+                if (t.bass[i] > 0) playTone(t.bass[i], 0.14, 'triangle', 0.14);
+                if (t.melody[i] > 0) playTone(t.melody[i], 0.12, t.wave, t.wave === 'square' ? 0.05 : 0.09);
+                bgmStep++;
+            }, t.stepMs);
+        }
+
+        function playSfx(type) {
+            initAudio();
+            if (type === 'click') {
+                playTone(620, 0.05, 'sine', 0.12);
+            } else if (type === 'correct') {
+                playTone(523.25, 0.1, 'triangle', 0.16);
+                setTimeout(() => playTone(659.25, 0.1, 'triangle', 0.16), 80);
+                setTimeout(() => playTone(783.99, 0.2, 'triangle', 0.18), 160);
+            } else if (type === 'wrong') {
+                playTone(240, 0.16, 'sawtooth', 0.12);
+                setTimeout(() => playTone(165, 0.26, 'sawtooth', 0.12), 130);
+            } else if (type === 'tick') {
+                playTone(900, 0.04, 'square', 0.05);
+            } else if (type === 'buy') {
+                playTone(880, 0.08, 'square', 0.09);
+                setTimeout(() => playTone(1174.66, 0.16, 'square', 0.11), 80);
+            } else if (type === 'levelup') {
+                [523, 659, 783, 1046].forEach((n, i) => {
+                    setTimeout(() => playTone(n, 0.18, 'square', 0.12), i * 100);
+                });
+            }
+        }
+
+        /* =========================================================
+           2. GAME STATE & PERSISTENCE
+        ========================================================= */
+        const defaultData = {
+            coins: 100,
+            xp: 0,
+            level: 1,
+            highScore: 0,
+            totalCorrect: 0,
+            equippedColor: '#ffd43b',
+            equippedShirt: '#0084ff',
+            equippedHat: 'none',
+            equippedGlasses: 'none',
+            equippedAura: 'none',
+            ownedItems: ['color_yellow', 'shirt_blue', 'hat_none', 'glass_none', 'aura_none']
+        };
+
+        let playerData = JSON.parse(localStorage.getItem('geoblox_save')) || { ...defaultData };
+        if (!playerData.equippedGlasses) playerData.equippedGlasses = 'none';
+        if (!playerData.equippedAura) playerData.equippedAura = 'none';
+        if (!playerData.ownedItems.includes('glass_none')) playerData.ownedItems.push('glass_none');
+        if (!playerData.ownedItems.includes('aura_none')) playerData.ownedItems.push('aura_none');
+
+        function saveData() {
+            localStorage.setItem('geoblox_save', JSON.stringify(playerData));
+            updateHUD();
+        }
+
+        const shopItems = [
+            { id: 'color_yellow', name: 'Kulit Noob', type: 'color', val: '#ffd43b', price: 0 },
+            { id: 'color_peach', name: 'Kulit Cerah', type: 'color', val: '#ffccb3', price: 40 },
+            { id: 'color_alien', name: 'Kulit Alien', type: 'color', val: '#4ade80', price: 80 },
+            { id: 'shirt_blue', name: 'Baju Biru', type: 'shirt', val: '#0084ff', price: 0 },
+            { id: 'shirt_red', name: 'Baju Pro', type: 'shirt', val: '#ff3b3b', price: 50 },
+            { id: 'shirt_purple', name: 'Baju Sultan', type: 'shirt', val: '#9b51e0', price: 90 },
+            { id: 'hat_none', name: 'Tanpa Topi', type: 'hat', val: 'none', price: 0 },
+            { id: 'hat_cap', name: 'Topi Juara', type: 'hat', val: 'cap', price: 60 },
+            { id: 'hat_crown', name: 'Mahkota Emas', type: 'hat', val: 'crown', price: 150 },
+            { id: 'glass_none', name: 'Tanpa Kacamata', type: 'glasses', val: 'none', price: 0 },
+            { id: 'glass_cool', name: 'Kacamata Hitam', type: 'glasses', val: 'cool', price: 70 },
+            { id: 'aura_none', name: 'Tanpa Aura', type: 'aura', val: 'none', price: 0 },
+            { id: 'aura_fire', name: 'Aura Api', type: 'aura', val: 'fire', price: 120 },
+            { id: 'aura_neon', name: 'Aura Neon', type: 'aura', val: 'neon', price: 140 },
+            { id: 'aura_gold', name: 'Aura Emas', type: 'aura', val: 'gold', price: 200 }
+        ];
+
+        function renderAvatarSVG(sizeClass = "w-full h-full") {
+            const c = playerData.equippedColor;
+            const s = playerData.equippedShirt;
+            let hatSvg = '';
+            if (playerData.equippedHat === 'cap') {
+                hatSvg = `<rect x="26" y="10" width="48" height="14" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+                          <rect x="26" y="20" width="60" height="7" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>`;
+            } else if (playerData.equippedHat === 'crown') {
+                hatSvg = `<polygon points="28,24 28,8 40,16 50,4 60,16 72,8 72,24" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>`;
+            }
+
+            let glassSvg = '';
+            if (playerData.equippedGlasses === 'cool') {
+                glassSvg = `<rect x="33" y="30" width="15" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                            <rect x="52" y="30" width="15" height="10" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                            <line x1="48" y1="34" x2="52" y2="34" stroke="#0f172a" stroke-width="3"/>`;
+            }
+
+            let auraClass = '';
+            if (playerData.equippedAura === 'fire') auraClass = 'aura-fire';
+            if (playerData.equippedAura === 'neon') auraClass = 'aura-neon';
+            if (playerData.equippedAura === 'gold') auraClass = 'aura-gold';
+
+            return `
+            <svg viewBox="0 0 100 100" class="${sizeClass} ${auraClass}">
+                <rect x="25" y="58" width="50" height="36" rx="6" fill="${s}" stroke="#1e293b" stroke-width="4"/>
+                <rect x="8" y="58" width="16" height="30" rx="5" fill="${c}" stroke="#1e293b" stroke-width="4"/>
+                <rect x="76" y="58" width="16" height="30" rx="5" fill="${c}" stroke="#1e293b" stroke-width="4"/>
+                <rect x="28" y="20" width="44" height="38" rx="8" fill="${c}" stroke="#1e293b" stroke-width="4"/>
+                <circle cx="42" cy="36" r="3.5" fill="#1e293b"/>
+                <circle cx="58" cy="36" r="3.5" fill="#1e293b"/>
+                <path d="M 41 46 Q 50 53 59 46" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                ${glassSvg}
+                ${hatSvg}
+            </svg>`;
+        }
+
+        function updateHUD() {
+            document.getElementById('coin-display').textContent = playerData.coins;
+            document.getElementById('player-level').textContent = playerData.level;
+            const xpNeeded = playerData.level * 100;
+            const pct = Math.min(100, Math.round((playerData.xp / xpNeeded) * 100));
+            document.getElementById('xp-bar').style.width = `${pct}%`;
+            document.getElementById('highscore-display').textContent = `${playerData.highScore} Poin`;
+            document.getElementById('total-correct-display').textContent = `${playerData.totalCorrect} Soal`;
+            document.getElementById('header-avatar').innerHTML = renderAvatarSVG('w-9 h-9 md:w-10 md:h-10');
+            document.getElementById('menu-avatar').innerHTML = renderAvatarSVG('w-28 h-28 md:w-36 md:h-36');
+        }
+
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            grid.innerHTML = shopItems.map(item => {
+                const owned = playerData.ownedItems.includes(item.id);
+                const equipped = 
+                    (item.type === 'color' && playerData.equippedColor === item.val) ||
+                    (item.type === 'shirt' && playerData.equippedShirt === item.val) ||
+                    (item.type === 'hat' && playerData.equippedHat === item.val) ||
+                    (item.type === 'glasses' && playerData.equippedGlasses === item.val) ||
+                    (item.type === 'aura' && playerData.equippedAura === item.val);
+
+                let preview = '';
+                if (item.type === 'color' || item.type === 'shirt') {
+                    preview = `<div class="w-12 h-12 rounded-xl border-4 border-slate-700 mx-auto mb-2" style="background:${item.val}"></div>`;
+                } else if (item.type === 'glasses') {
+                    preview = `<div class="text-4xl mb-1">${item.val === 'cool' ? '🕶️' : '🚫'}</div>`;
+                } else if (item.type === 'aura') {
+                    preview = `<div class="text-4xl mb-1">${item.val === 'fire' ? '🔥' : item.val === 'neon' ? '⚡' : item.val === 'gold' ? '✨' : '🚫'}</div>`;
+                } else {
+                    preview = `<div class="text-4xl mb-1">${item.val === 'crown' ? '👑' : item.val === 'cap' ? '🧢' : '🚫'}</div>`;
+                }
+
+                let btnHtml = '';
+                if (equipped) {
+                    btnHtml = `<button class="btn-rbx btn-slate w-full py-1.5 text-xs opacity-75" disabled>DIPAKAI</button>`;
+                } else if (owned) {
+                    btnHtml = `<button onclick="equipItem('${item.id}')" class="btn-rbx btn-blue w-full py-1.5 text-xs">PAKAI</button>`;
+                } else {
+                    btnHtml = `<button onclick="buyItem('${item.id}')" class="btn-rbx btn-yellow w-full py-1.5 text-xs">🪙 ${item.price}</button>`;
+                }
+
+                return `
+                <div class="bg-slate-100 rounded-2xl border-4 border-slate-200 p-3 text-center flex flex-col justify-between">
+                    <div>
+                        ${preview}
+                        <div class="font-extrabold text-sm text-slate-800 mb-2">${item.name}</div>
+                    </div>
+                    ${btnHtml}
+                </div>`;
+            }).join('');
+        }
+
+        function buyItem(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (!item) return;
+            if (playerData.coins >= item.price) {
+                playerData.coins -= item.price;
+                playerData.ownedItems.push(item.id);
+                playSfx('buy');
+                equipItem(id);
+            } else {
+                playSfx('wrong');
+                alertMsg('GeoCoins kurang! Ayo main lagi untuk dapat koin.');
+            }
+        }
+
+        function equipItem(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (!item) return;
+            if (item.type === 'color') playerData.equippedColor = item.val;
+            if (item.type === 'shirt') playerData.equippedShirt = item.val;
+            if (item.type === 'hat') playerData.equippedHat = item.val;
+            if (item.type === 'glasses') playerData.equippedGlasses = item.val;
+            if (item.type === 'aura') playerData.equippedAura = item.val;
+            playSfx('click');
+            saveData();
+            renderShop();
+        }
+
+        /* =========================================================
+           3. GEOMETRY SVG GENERATORS & FORMULAS
+        ========================================================= */
+        const learnData = {
+            trapesium: {
+                title: 'Trapesium',
+                luas: 'L = ½ × (a + b) × t',
+                keliling: 'K = a + b + c + d (Jumlah semua sisi)',
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[260px] mx-auto">
+                        <polygon points="65,25 175,25 215,110 25,110" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="65" y1="25" x2="65" y2="110" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="120" y="18" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">a (atas)</text>
+                        <text x="120" y="130" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">b (bawah)</text>
+                        <text x="72" y="72" font-size="14" font-weight="bold" fill="#dc2626">t</text>
+                        <text x="32" y="65" font-size="13" font-weight="bold" fill="#1e3a8a">c</text>
+                        <text x="200" y="65" font-size="13" font-weight="bold" fill="#1e3a8a">d</text>
+                      </svg>`
+            },
+            jajar_genjang: {
+                title: 'Jajar Genjang',
+                luas: 'L = a × t (alas × tinggi)',
+                keliling: 'K = 2 × (a + s)',
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[260px] mx-auto">
+                        <polygon points="65,25 215,25 175,110 25,110" fill="#34d399" stroke="#065f46" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="65" y1="25" x2="65" y2="110" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="105" y="130" font-size="14" font-weight="bold" fill="#065f46" text-anchor="middle">a (alas)</text>
+                        <text x="72" y="72" font-size="14" font-weight="bold" fill="#dc2626">t</text>
+                        <text x="30" y="65" font-size="13" font-weight="bold" fill="#065f46">s</text>
+                      </svg>`
+            },
+            lingkaran: {
+                title: 'Lingkaran',
+                luas: 'L = π × r²  (π = 22/7 atau 3,14)',
+                keliling: 'K = 2 × π × r  atau  π × d',
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[260px] mx-auto">
+                        <circle cx="120" cy="70" r="52" fill="#fbbf24" stroke="#92400e" stroke-width="4"/>
+                        <line x1="120" y1="70" x2="172" y2="70" stroke="#dc2626" stroke-width="3"/>
+                        <circle cx="120" cy="70" r="4" fill="#92400e"/>
+                        <text x="145" y="62" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle">r</text>
+                      </svg>`
+            },
+            segitiga: {
+                title: 'Segitiga',
+                luas: 'L = ½ × a × t',
+                keliling: 'K = a + b + c (Jumlah semua sisi)',
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[260px] mx-auto">
+                        <polygon points="120,20 205,112 35,112" fill="#f87171" stroke="#991b1b" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="120" y1="20" x2="120" y2="112" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="120" y="132" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">a (alas)</text>
+                        <text x="127" y="75" font-size="14" font-weight="bold" fill="#1e3a8a">t</text>
+                      </svg>`
+            },
+            layang_layang: {
+                title: 'Layang-Layang',
+                luas: 'L = ½ × d₁ × d₂',
+                keliling: 'K = 2 × (s₁ + s₂)',
+                svg: `<svg viewBox="0 0 240 140" class="w-full max-w-[260px] mx-auto">
+                        <polygon points="120,12 185,55 120,128 55,55" fill="#c084fc" stroke="#581c87" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="120" y1="12" x2="120" y2="128" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,4"/>
+                        <line x1="55" y1="55" x2="185" y2="55" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="5,4"/>
+                        <text x="128" y="95" font-size="13" font-weight="bold" fill="#dc2626">d₁</text>
+                        <text x="85" y="48" font-size="13" font-weight="bold" fill="#1e3a8a">d₂</text>
+                      </svg>`
+            }
+        };
+
+        function showLearnTab(key) {
+            playSfx('click');
+            const data = learnData[key];
+            document.getElementById('learn-content').innerHTML = `
+                <h3 class="text-xl font-black text-center text-slate-800 mb-3">${data.title}</h3>
+                <div class="bg-white rounded-xl p-3 border-2 border-slate-200 mb-4">${data.svg}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                    <div class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-3">
+                        <div class="text-xs font-extrabold text-emerald-700">RUMUS LUAS</div>
+                        <div class="text-base font-black text-emerald-900 mt-1">${data.luas}</div>
+                    </div>
+                    <div class="bg-blue-100 border-2 border-blue-400 rounded-xl p-3">
+                        <div class="text-xs font-extrabold text-blue-700">RUMUS KELILING</div>
+                        <div class="text-base font-black text-blue-900 mt-1">${data.keliling}</div>
+                    </div>
+                </div>`;
+        }
+
+        /* =========================================================
+           4. QUESTION GENERATOR
+        ========================================================= */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion(mode) {
+            const shapes = ['trapesium', 'jajar_genjang', 'lingkaran', 'segitiga', 'layang_layang'];
+            const shape = mode === 'acak' ? shapes[randInt(0, shapes.length - 1)] : mode;
+            const isLuas = Math.random() < 0.55;
+
+            let q = { shapeName: '', type: isLuas ? 'Cari Luas' : 'Cari Keliling', text: '', svg: '', answer: 0, unit: isLuas ? 'cm²' : 'cm', explain: '' };
+
+            if (shape === 'trapesium') {
+                q.shapeName = 'Trapesium';
+                const a = randInt(4, 10) * 2;
+                const b = a + randInt(2, 6) * 2;
+                const t = randInt(3, 8);
+                const c = randInt(4, 10);
+                const d = c;
+                if (isLuas) {
+                    q.answer = ((a + b) / 2) * t;
+                    q.text = `Hitunglah luas trapesium di bawah ini!`;
+                    q.explain = `L = ½ × (a + b) × t<br>L = ½ × (${a} + ${b}) × ${t} = <b>${q.answer} cm²</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="65,25 175,25 215,115 25,115" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="65" y1="25" x2="65" y2="115" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="120" y="18" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${a} cm</text>
+                        <text x="120" y="138" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${b} cm</text>
+                        <text x="72" y="75" font-size="14" font-weight="bold" fill="#dc2626">t=${t}</text>
+                    </svg>`;
+                } else {
+                    q.answer = a + b + c + d;
+                    q.text = `Hitunglah keliling trapesium sama kaki berikut!`;
+                    q.explain = `K = a + b + c + d<br>K = ${a} + ${b} + ${c} + ${d} = <b>${q.answer} cm</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="65,25 175,25 215,115 25,115" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+                        <text x="120" y="18" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${a} cm</text>
+                        <text x="120" y="138" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${b} cm</text>
+                        <text x="18" y="72" font-size="13" font-weight="bold" fill="#1e3a8a">${c} cm</text>
+                        <text x="195" y="72" font-size="13" font-weight="bold" fill="#1e3a8a">${d} cm</text>
+                    </svg>`;
+                }
+            } else if (shape === 'jajar_genjang') {
+                q.shapeName = 'Jajar Genjang';
+                const a = randInt(6, 15);
+                const t = randInt(4, 10);
+                const s = randInt(5, 12);
+                if (isLuas) {
+                    q.answer = a * t;
+                    q.text = `Berapakah luas jajar genjang ini?`;
+                    q.explain = `L = a × t<br>L = ${a} × ${t} = <b>${q.answer} cm²</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="65,25 215,25 175,115 25,115" fill="#34d399" stroke="#065f46" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="65" y1="25" x2="65" y2="115" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="105" y="138" font-size="14" font-weight="bold" fill="#065f46" text-anchor="middle">${a} cm</text>
+                        <text x="72" y="75" font-size="14" font-weight="bold" fill="#dc2626">t=${t}</text>
+                    </svg>`;
+                } else {
+                    q.answer = 2 * (a + s);
+                    q.text = `Berapakah keliling jajar genjang berikut?`;
+                    q.explain = `K = 2 × (a + s)<br>K = 2 × (${a} + ${s}) = <b>${q.answer} cm</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="65,25 215,25 175,115 25,115" fill="#34d399" stroke="#065f46" stroke-width="4" stroke-linejoin="round"/>
+                        <text x="105" y="138" font-size="14" font-weight="bold" fill="#065f46" text-anchor="middle">${a} cm</text>
+                        <text x="15" y="72" font-size="13" font-weight="bold" fill="#065f46">${s} cm</text>
+                    </svg>`;
+                }
+            } else if (shape === 'lingkaran') {
+                q.shapeName = 'Lingkaran';
+                const r = [7, 14, 21][randInt(0, 2)];
+                if (isLuas) {
+                    q.answer = (22 / 7) * r * r;
+                    q.text = `Hitunglah luas lingkaran dengan π = 22/7!`;
+                    q.explain = `L = π × r²<br>L = 22/7 × ${r} × ${r} = <b>${q.answer} cm²</b>`;
+                } else {
+                    q.answer = 2 * (22 / 7) * r;
+                    q.text = `Hitunglah keliling lingkaran dengan π = 22/7!`;
+                    q.explain = `K = 2 × π × r<br>K = 2 × 22/7 × ${r} = <b>${q.answer} cm</b>`;
+                }
+                q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                    <circle cx="120" cy="75" r="55" fill="#fbbf24" stroke="#92400e" stroke-width="4"/>
+                    <line x1="120" y1="75" x2="175" y2="75" stroke="#dc2626" stroke-width="3"/>
+                    <circle cx="120" cy="75" r="4" fill="#92400e"/>
+                    <text x="148" y="66" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle">r=${r}</text>
+                </svg>`;
+            } else if (shape === 'segitiga') {
+                q.shapeName = 'Segitiga';
+                const a = randInt(4, 12) * 2;
+                const t = randInt(5, 12);
+                const s1 = randInt(6, 12);
+                const s2 = randInt(6, 12);
+                if (isLuas) {
+                    q.answer = (a * t) / 2;
+                    q.text = `Berapakah luas segitiga di bawah ini?`;
+                    q.explain = `L = ½ × a × t<br>L = ½ × ${a} × ${t} = <b>${q.answer} cm²</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="120,20 205,120 35,120" fill="#f87171" stroke="#991b1b" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="120" y1="20" x2="120" y2="120" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="120" y="142" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">${a} cm</text>
+                        <text x="126" y="75" font-size="14" font-weight="bold" fill="#1e3a8a">t=${t}</text>
+                    </svg>`;
+                } else {
+                    q.answer = a + s1 + s2;
+                    q.text = `Berapakah keliling segitiga berikut?`;
+                    q.explain = `K = a + b + c<br>K = ${a} + ${s1} + ${s2} = <b>${q.answer} cm</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="120,20 205,120 35,120" fill="#f87171" stroke="#991b1b" stroke-width="4" stroke-linejoin="round"/>
+                        <text x="120" y="142" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">${a} cm</text>
+                        <text x="50" y="70" font-size="13" font-weight="bold" fill="#991b1b">${s1} cm</text>
+                        <text x="172" y="70" font-size="13" font-weight="bold" fill="#991b1b">${s2} cm</text>
+                    </svg>`;
+                }
+            } else {
+                q.shapeName = 'Layang-Layang';
+                const d1 = randInt(5, 11) * 2;
+                const d2 = randInt(4, 9) * 2;
+                const s1 = randInt(5, 10);
+                const s2 = randInt(8, 15);
+                if (isLuas) {
+                    q.answer = (d1 * d2) / 2;
+                    q.text = `Hitunglah luas layang-layang ini!`;
+                    q.explain = `L = ½ × d₁ × d₂<br>L = ½ × ${d1} × ${d2} = <b>${q.answer} cm²</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="120,12 185,55 120,135 55,55" fill="#c084fc" stroke="#581c87" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="120" y1="12" x2="120" y2="135" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,4"/>
+                        <line x1="55" y1="55" x2="185" y2="55" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="5,4"/>
+                        <text x="126" y="100" font-size="13" font-weight="bold" fill="#dc2626">d₁=${d1}</text>
+                        <text x="72" y="48" font-size="13" font-weight="bold" fill="#1e3a8a">d₂=${d2}</text>
+                    </svg>`;
+                } else {
+                    q.answer = 2 * (s1 + s2);
+                    q.text = `Hitunglah keliling layang-layang berikut!`;
+                    q.explain = `K = 2 × (s₁ + s₂)<br>K = 2 × (${s1} + ${s2}) = <b>${q.answer} cm</b>`;
+                    q.svg = `<svg viewBox="0 0 240 150" class="w-full h-full">
+                        <polygon points="120,12 185,55 120,135 55,55" fill="#c084fc" stroke="#581c87" stroke-width="4" stroke-linejoin="round"/>
+                        <text x="68" y="32" font-size="13" font-weight="bold" fill="#581c87">${s1} cm</text>
+                        <text x="165" y="100" font-size="13" font-weight="bold" fill="#581c87">${s2} cm</text>
+                    </svg>`;
+                }
+            }
+
+            const opts = new Set([q.answer]);
+            while (opts.size < 4) {
+                const offset = randInt(1, 4) * (Math.random() < 0.5 ? 2 : 5);
+                const fake = Math.random() < 0.5 ? q.answer + offset : Math.max(4, q.answer - offset);
+                opts.add(fake);
+            }
+            q.options = Array.from(opts).sort(() => Math.random() - 0.5);
+            return q;
+        }
+
+        /* =========================================================
+           5. GAMEPLAY CONTROLLER
+        ========================================================= */
+        let gameState = {
+            currentMode: 'acak',
+            totalQ: 10,
+            currentQ: 0,
+            score: 0,
+            correctCount: 0,
+            coinsEarned: 0,
+            streak: 0,
+            timer: 30,
+            timerInterval: null,
+            activeQuestion: null
+        };
+
+        function showView(id) {
+            document.getElementById('view-menu').classList.add('hidden');
+            document.getElementById('view-game').classList.add('hidden');
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'view-game') {
+                document.getElementById(id).classList.add('flex');
+                switchTrack('quiz');
+            } else {
+                switchTrack('lobby');
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'modal-shop') { renderShop(); switchTrack('shop'); }
+            if (id === 'modal-learn') { showLearnTab('trapesium'); switchTrack('belajar'); }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'modal-shop' || id === 'modal-learn') {
+                const isGame = !document.getElementById('view-game').classList.contains('hidden');
+                switchTrack(isGame ? 'quiz' : 'lobby');
+            }
+        }
+
+        function toggleHint() {
+            playSfx('click');
+            document.getElementById('hint-box').classList.toggle('hidden');
+        }
+
+        function startGame(mode) {
+            playSfx('click');
+            gameState.currentMode = mode;
+            gameState.currentQ = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.coinsEarned = 0;
+            gameState.streak = 0;
+            showView('view-game');
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            closeModal('modal-feedback');
+            if (gameState.currentQ >= gameState.totalQ) {
+                finishGame();
+                return;
+            }
+            gameState.currentQ++;
+            gameState.activeQuestion = generateQuestion(gameState.currentMode);
+            const q = gameState.activeQuestion;
+
+            document.getElementById('q-current').textContent = gameState.currentQ;
+            document.getElementById('q-total').textContent = gameState.totalQ;
+            document.getElementById('q-shape-badge').textContent = q.shapeName;
+            document.getElementById('q-type-badge').textContent = q.type;
+            document.getElementById('q-text').textContent = q.text;
+            document.getElementById('q-svg-container').innerHTML = q.svg;
+
+            const hintMap = {
+                'Trapesium': q.type === 'Cari Luas' ? 'L = ½ × (a + b) × t' : 'K = a + b + c + d',
+                'Jajar Genjang': q.type === 'Cari Luas' ? 'L = a × t' : 'K = 2 × (a + s)',
+                'Lingkaran': q.type === 'Cari Luas' ? 'L = π × r² (π = 22/7)' : 'K = 2 × π × r',
+                'Segitiga': q.type === 'Cari Luas' ? 'L = ½ × a × t' : 'K = a + b + c',
+                'Layang-Layang': q.type === 'Cari Luas' ? 'L = ½ × d₁ × d₂' : 'K = 2 × (s₁ + s₂)'
+            };
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.add('hidden');
+            hintBox.textContent = hintMap[q.shapeName] || '';
+
+            const colors = ['btn-blue', 'btn-green', 'btn-yellow', 'btn-purple'];
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="checkAnswer(${opt})" class="btn-rbx ${colors[idx]} py-4 text-xl md:text-2xl">
+                    ${opt} ${q.unit}
+                </button>
+            `).join('');
+
+            updateStreakBadge();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timer = 30;
+            document.getElementById('timer-display').textContent = gameState.timer;
+            document.getElementById('timer-bar').style.width = '100%';
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                document.getElementById('timer-display').textContent = gameState.timer;
+                document.getElementById('timer-bar').style.width = `${(gameState.timer / 30) * 100}%`;
+                if (gameState.timer <= 5 && gameState.timer > 0) playSfx('tick');
+                if (gameState.timer <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    checkAnswer(null);
+                }
+            }, 1000);
+        }
+
+        function updateStreakBadge() {
+            const badge = document.getElementById('streak-badge');
+            if (gameState.streak >= 2) {
+                badge.classList.remove('hidden');
+                document.getElementById('streak-count').textContent = gameState.streak;
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function checkAnswer(selected) {
+            clearInterval(gameState.timerInterval);
+            const q = gameState.activeQuestion;
+            const isCorrect = selected === q.answer;
+
+            const fbIcon = document.getElementById('fb-icon');
+            const fbTitle = document.getElementById('fb-title');
+            const fbReward = document.getElementById('fb-reward');
+            const fbExp = document.getElementById('fb-explanation');
+
+            if (isCorrect) {
+                playSfx('correct');
+                speakFeedback('Benar!');
+                launchConfetti();
+                gameState.correctCount++;
+                gameState.streak++;
+                const bonus = gameState.streak >= 2 ? 10 : 0;
+                const coins = 15 + bonus;
+                const xp = 25 + bonus;
+                const pts = 100 + (gameState.timer * 2) + (bonus * 5);
+
+                gameState.score += pts;
+                gameState.coinsEarned += coins;
+                playerData.coins += coins;
+                playerData.xp += xp;
+                playerData.totalCorrect++;
+
+                if (playerData.xp >= playerData.level * 100) {
+                    playerData.xp -= playerData.level * 100;
+                    playerData.level++;
+                    playSfx('levelup');
+                }
+                saveData();
+
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = 'BENAR!';
+                fbTitle.className = 'text-3xl font-black text-emerald-600 mb-2';
+                fbReward.classList.remove('hidden');
+                fbReward.textContent = `+${coins} GeoCoins | +${xp} XP`;
+                fbExp.innerHTML = `✅ Jawaban: <b>${q.answer} ${q.unit}</b><br>${q.explain}`;
+            } else {
+                playSfx('wrong');
+                speakFeedback('Upss kamu salah!');
+                gameState.streak = 0;
+                fbIcon.textContent = selected === null ? '⏰' : '😅';
+                fbTitle.textContent = selected === null ? 'WAKTU HABIS!' : 'UPSS KAMU SALAH!';
+                fbTitle.className = 'text-3xl font-black text-red-500 mb-2';
+                fbReward.classList.add('hidden');
+                fbExp.innerHTML = `❌ Jawaban yang benar adalah <b>${q.answer} ${q.unit}</b><br><div class="mt-2">${q.explain}</div>`;
+            }
+
+            openModal('modal-feedback');
+        }
+
+        function finishGame() {
+            if (gameState.score > playerData.highScore) {
+                playerData.highScore = gameState.score;
+                saveData();
+            }
+            document.getElementById('res-score').textContent = gameState.score;
+            document.getElementById('res-coins').textContent = `+${gameState.coinsEarned}`;
+            document.getElementById('res-correct').textContent = `${gameState.correctCount} / ${gameState.totalQ}`;
+            playSfx('levelup');
+            launchConfetti();
+            openModal('modal-result');
+        }
+
+        function confirmExitGame() {
+            playSfx('click');
+            openModal('modal-confirm');
+        }
+
+        function exitToMenu() {
+            clearInterval(gameState.timerInterval);
+            showView('view-menu');
+        }
+
+        function alertMsg(msg) {
+            const fbIcon = document.getElementById('fb-icon');
+            const fbTitle = document.getElementById('fb-title');
+            const fbReward = document.getElementById('fb-reward');
+            const fbExp = document.getElementById('fb-explanation');
+            fbIcon.textContent = '💡';
+            fbTitle.textContent = 'INFO';
+            fbTitle.className = 'text-2xl font-black text-amber-500 mb-2';
+            fbReward.classList.add('hidden');
+            fbExp.textContent = msg;
+            openModal('modal-feedback');
+        }
+
+        /* =========================================================
+           6. CONFETTI PARTICLE EFFECT
+        ========================================================= */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ['#00d182', '#0084ff', '#ffd033', '#ff3b3b', '#9b51e0'];
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 4,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 100
+                });
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35;
+                p.life--;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                if (p.life <= 0) particles.splice(idx, 1);
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        window.onload = function () {
+            updateHUD();
+            animateConfetti();
+        };
+    </script>
+</body>
+</html>
